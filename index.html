@@ -191,7 +191,7 @@
 
             if (!apiKey) throw new Error('请先在设置栏输入您的 Google Gemini API Key（以 AIza 开头）！');
 
-            const url = `https://googleapis.com{model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+   const url = "https://googleapis.com" + model + ":generateContent?key=" + encodeURIComponent(apiKey);
 
             const generationConfig = {
                 temperature: 0.3
