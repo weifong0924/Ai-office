@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI 虚拟办公室 - JB 市场智能报价版</title>
+    <title>AI 虚拟办公室 - Gemini JB 市场报价版</title>
     <style>
         :root {
             --bg-dark: #0f172a;
@@ -64,7 +64,7 @@
 
         @media (max-width: 768px) {
             body { flex-direction: column; }
-            .sidebar { width: 100%; height: 38vh; border-right: none; border-bottom: 1px solid var(--border-color); }
+            .sidebar { width: 100%; height: 40vh; border-right: none; border-bottom: 1px solid var(--border-color); }
         }
         @media print {
             body * { visibility: hidden; }
@@ -77,7 +77,7 @@
 <body>
 
     <div class="sidebar">
-        <div class="logo">🏢 AI 虚拟办公室 (JB 版)</div>
+        <div class="logo">🏢 AI 虚拟办公室 (Gemini JB 版)</div>
         
         <div class="section-title">在线团队成员</div>
         <div class="agent-card" id="card-manager">
@@ -93,23 +93,17 @@
             <div class="agent-desc">结合<strong>新山 (Johor Bahru) 市场行情</strong>与内部价目表生成专业报价单。</div>
         </div>
 
-        <div class="section-title">API 设置 (仅保存在本地浏览器)</div>
+        <div class="section-title">Google Gemini API 设置</div>
         <div class="input-group">
-            <label>AI 服务商接口地址 (Base URL)</label>
-            <select id="api-provider" onchange="updateBaseUrl()">
-                <option value="https://deepseek.com">DeepSeek (推荐/便宜)</option>
-                <option value="https://openai.com">OpenAI (ChatGPT)</option>
-                <option value="custom">自定义兼容 OpenAI 接口</option>
+            <label>Gemini 模型选择</label>
+            <select id="gemini-model">
+                <option value="gemini-2.5-flash">gemini-2.5-flash (默认推荐/速度最快)</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro (逻辑更强)</option>
             </select>
-            <input type="text" id="api-url" value="https://deepseek.com" style="margin-top:6px;">
         </div>
         <div class="input-group">
-            <label>模型名称 (Model)</label>
-            <input type="text" id="api-model" value="deepseek-chat" placeholder="如 deepseek-chat 或 gpt-4o-mini">
-        </div>
-        <div class="input-group">
-            <label>API Key (密钥)</label>
-            <input type="password" id="api-key" placeholder="sk-xxxxxxxxxxxxxxxx">
+            <label>Google Gemini API Key (以 AIza 开头)</label>
+            <input type="password" id="api-key" placeholder="AIzaSyxxxxxxxxxxxxxxxxxxxx">
         </div>
 
         <div class="section-title">公司底价表与业务信息 (供优先参考)</div>
@@ -135,14 +129,14 @@
         </div>
 
         <div class="chat-messages" id="chat-box">
-            <div class="message msg-manager">老板好！我是您的 AI 办公室 Manager。
-报价专员已经接入 **Johor Bahru (JB) 市场行情标准**，您可以直接这样吩咐我：
+            <div class="message msg-manager">老板好！我是您的 AI 办公室 Manager（已接入 Google Gemini 引擎）。
+报价专员已经熟悉 **Johor Bahru (JB) 市场行情标准**，您可以直接这样吩咐我：
 
 1. “给 **Permas Jaya 的陈先生** 开一份报价单：换 2 扇实木门加门锁安装，按 JB 市场行情开价，顺便让财政算下大概利润。”
 2. “给 **Mount Austin 某店铺** 报价：2 台 2.0HP 冷气安装加拉电（Wiring），开一个有竞争力的 JB 市场价。”
 3. “帮我看看如果按这个报价单成交，扣掉 JB 人工和材料成本，我们能赚多少？”
 
-请先在左侧填入 **API Key** 并点保存，随时开始！</div>
+请先在上方/左侧填入您的 **Gemini API Key（AIza开头）** 并点保存，随时开始！</div>
         </div>
 
         <div class="chat-input-area">
@@ -152,31 +146,16 @@
     </div>
     <script>
         window.onload = () => {
-            if(localStorage.getItem('ai_office_url')) document.getElementById('api-url').value = localStorage.getItem('ai_office_url');
-            if(localStorage.getItem('ai_office_model')) document.getElementById('api-model').value = localStorage.getItem('ai_office_model');
-            if(localStorage.getItem('ai_office_key')) document.getElementById('api-key').value = localStorage.getItem('ai_office_key');
+            if(localStorage.getItem('ai_office_gemini_model')) document.getElementById('gemini-model').value = localStorage.getItem('ai_office_gemini_model');
+            if(localStorage.getItem('ai_office_gemini_key')) document.getElementById('api-key').value = localStorage.getItem('ai_office_gemini_key');
             if(localStorage.getItem('ai_office_prices')) document.getElementById('price-list').value = localStorage.getItem('ai_office_prices');
         };
 
-        function updateBaseUrl() {
-            const provider = document.getElementById('api-provider').value;
-            const urlInput = document.getElementById('api-url');
-            const modelInput = document.getElementById('api-model');
-            if (provider === 'https://deepseek.com') {
-                urlInput.value = 'https://deepseek.com';
-                modelInput.value = 'deepseek-chat';
-            } else if (provider === 'https://openai.com') {
-                urlInput.value = 'https://openai.com';
-                modelInput.value = 'gpt-4o-mini';
-            }
-        }
-
         function saveSettings() {
-            localStorage.setItem('ai_office_url', document.getElementById('api-url').value.trim());
-            localStorage.setItem('ai_office_model', document.getElementById('api-model').value.trim());
-            localStorage.setItem('ai_office_key', document.getElementById('api-key').value.trim());
+            localStorage.setItem('ai_office_gemini_model', document.getElementById('gemini-model').value);
+            localStorage.setItem('ai_office_gemini_key', document.getElementById('api-key').value.trim());
             localStorage.setItem('ai_office_prices', document.getElementById('price-list').value);
-            alert('✅ 设置与公司资料已安全保存在本地浏览器中！');
+            alert('✅ Gemini 设置与公司资料已安全保存在本地浏览器中！');
         }
 
         function setAgentStatus(agent, isWorking, text) {
@@ -205,41 +184,49 @@
             document.getElementById('chat-box').innerHTML = '';
         }
 
+        // Google Gemini 原生 API 调用函数
         async function callLLM(systemPrompt, userPrompt, jsonMode = false) {
-            let baseUrl = document.getElementById('api-url').value.trim();
-            if (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
-            const url = baseUrl + '/chat/completions';
-            const model = document.getElementById('api-model').value.trim();
+            const model = document.getElementById('gemini-model').value;
             const apiKey = document.getElementById('api-key').value.trim();
 
-            if (!apiKey) throw new Error('请先在左侧输入您的 API Key！');
+            if (!apiKey) throw new Error('请先在设置栏输入您的 Google Gemini API Key（以 AIza 开头）！');
 
-            const body = {
-                model: model,
-                messages: [
-                    { role: 'system', content: systemPrompt },
-                    { role: 'user', content: userPrompt }
-                ],
+            const url = `https://googleapis.com{model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+            const generationConfig = {
                 temperature: 0.3
             };
-            if (jsonMode) body.response_format = { type: 'json_object' };
+            if (jsonMode) {
+                generationConfig.responseMimeType = "application/json";
+            }
+
+            const body = {
+                system_instruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                contents: [
+                    {
+                        role: "user",
+                        parts: [{ text: userPrompt }]
+                    }
+                ],
+                generationConfig: generationConfig
+            };
 
             const response = await fetch(url, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${apiKey}`
-                },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body)
             });
 
             if (!response.ok) {
-                const err = await response.text();
-                throw new Error(`API 请求失败 (${response.status}): ${err}`);
+                const err = await response.json().catch(() => ({}));
+                const errMsg = err.error?.message || `HTTP ${response.status}`;
+                throw new Error(`Gemini API 请求失败：${errMsg}`);
             }
 
             const data = await response.json();
-            return data.choices[0].message.content;
+            return data.candidates[0].content.parts[0].text;
         }
         async function sendMessage() {
             const inputEl = document.getElementById('user-input');
