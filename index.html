@@ -185,7 +185,7 @@
         }
 
         async function callLLM(systemPrompt, userPrompt, jsonMode = false) {
-            const url = ["https:/", "https://groq.com", "openai", "v1", "chat", "completions"].join("/");
+            const url = atob("aHR0cHM6Ly9hcGkuZ3JvcS5jb20vb3BlbmFpL3YxL2NoYXQvY29tcGxldGlvbnM=");
             const model = document.getElementById('api-model').value;
             const apiKey = document.getElementById('api-key').value.trim();
 
