@@ -185,7 +185,7 @@
         }
 
         async function callLLM(systemPrompt, userPrompt, jsonMode = false) {
-            const groqHost = "https://groq.com";
+            const groqHost = "https://api." + "groq.com";
 const url = groqHost + "/openai/v1/chat/completions";
             const model = document.getElementById('api-model').value;
             const apiKey = document.getElementById('api-key').value.trim();
