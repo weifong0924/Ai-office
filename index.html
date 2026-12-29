@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 虚拟办公室 - JB 市场智能报价版</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --panel-bg: #1e293b;
+            --border-color: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+        
+        .sidebar { width: 340px; background-color: var(--panel-bg); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 20px; overflow-y: auto; }
+        .logo { font-size: 1.2rem; font-weight: bold; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; color: #60a5fa; }
+        .section-title { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; margin: 14px 0 8px; }
+        
+        .agent-card { background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; transition: all 0.3s; }
+        .agent-card.working { border-color: var(--warning); box-shadow: 0 0 10px rgba(245, 158, 11, 0.2); }
+        .agent-header { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 0.9rem; }
+        .status-badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; background: #334155; color: #cbd5e1; }
+        .agent-card.working .status-badge { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .agent-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+
+        .input-group { margin-bottom: 10px; }
+        .input-group label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-main);
+            padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; outline: none;
+        }
+        .input-group textarea { height: 110px; resize: vertical; font-family: monospace; line-height: 1.4; }
+        .btn-save { width: 100%; background: var(--accent); color: white; border: none; padding: 9px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; margin-top: 4px; }
+        .btn-save:hover { background: var(--accent-hover); }
+
+        .main-chat { flex: 1; display: flex; flex-direction: column; }
+        .chat-header { padding: 14px 24px; border-bottom: 1px solid var(--border-color); background: var(--panel-bg); display: flex; justify-content: space-between; align-items: center; }
+        .chat-messages { flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+        
+        .message { max-width: 82%; padding: 14px 18px; border-radius: 12px; line-height: 1.6; font-size: 0.94rem; white-space: pre-wrap; }
+        .msg-boss { align-self: flex-end; background: var(--accent); color: white; border-bottom-right-radius: 2px; }
+        .msg-manager { align-self: flex-start; background: var(--panel-bg); border: 1px solid var(--border-color); border-bottom-left-radius: 2px; }
+        .msg-log { align-self: center; background: rgba(51, 65, 85, 0.4); color: var(--text-muted); font-size: 0.78rem; padding: 5px 14px; border-radius: 20px; border: 1px dashed var(--border-color); }
+
+        .quotation-box { background: #ffffff; color: #0f172a; padding: 22px; border-radius: 8px; margin-top: 12px; font-family: Arial, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .quotation-box h2, .quotation-box h3 { color: #0f172a; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px; }
+        .quotation-box table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.85rem; }
+        .quotation-box th, .quotation-box td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+        .quotation-box th { background: #f1f5f9; font-weight: bold; }
+        .btn-print { background: #0f172a; color: white; border: none; padding: 7px 14px; border-radius: 4px; cursor: pointer; font-size: 0.82rem; margin-top: 10px; font-weight: bold; }
+        .btn-print:hover { background: #334155; }
+
+        .chat-input-area { padding: 14px 24px; background: var(--panel-bg); border-top: 1px solid var(--border-color); display: flex; gap: 12px; }
+        .chat-input-area input { flex: 1; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-main); padding: 12px 16px; border-radius: 8px; font-size: 0.94rem; outline: none; }
+        .chat-input-area button { background: var(--success); color: white; border: none; padding: 0 24px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.94rem; }
+        .chat-input-area button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: 38vh; border-right: none; border-bottom: 1px solid var(--border-color); }
+        }
+        @media print {
+            body * { visibility: hidden; }
+            .quotation-box, .quotation-box * { visibility: visible; }
+            .quotation-box { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
+            .btn-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">🏢 AI 虚拟办公室 (JB 版)</div>
+        
+        <div class="section-title">在线团队成员</div>
+        <div class="agent-card" id="card-manager">
+            <div class="agent-header"><span>👔 Manager (大管家)</span><span class="status-badge" id="status-manager">待命中</span></div>
+            <div class="agent-desc">接收老板指令、自动分配任务给财政与报价员、汇总汇报。</div>
+        </div>
+        <div class="agent-card" id="card-finance">
+            <div class="agent-header"><span>💰 财政 (Finance)</span><span class="status-badge" id="status-finance">待命中</span></div>
+            <div class="agent-desc">核算成本、利润率、现金流及 JB 市场利润评估。</div>
+        </div>
+        <div class="agent-card" id="card-quotation">
+            <div class="agent-header"><span>📄 报价专员 (JB Market)</span><span class="status-badge" id="status-quotation">待命中</span></div>
+            <div class="agent-desc">结合<strong>新山 (Johor Bahru) 市场行情</strong>与内部价目表生成专业报价单。</div>
+        </div>
+
+        <div class="section-title">API 设置 (仅保存在本地浏览器)</div>
+        <div class="input-group">
+            <label>AI 服务商接口地址 (Base URL)</label>
+            <select id="api-provider" onchange="updateBaseUrl()">
+                <option value="https://deepseek.com">DeepSeek (推荐/便宜)</option>
+                <option value="https://openai.com">OpenAI (ChatGPT)</option>
+                <option value="custom">自定义兼容 OpenAI 接口</option>
+            </select>
+            <input type="text" id="api-url" value="https://deepseek.com" style="margin-top:6px;">
+        </div>
+        <div class="input-group">
+            <label>模型名称 (Model)</label>
+            <input type="text" id="api-model" value="deepseek-chat" placeholder="如 deepseek-chat 或 gpt-4o-mini">
+        </div>
+        <div class="input-group">
+            <label>API Key (密钥)</label>
+            <input type="password" id="api-key" placeholder="sk-xxxxxxxxxxxxxxxx">
+        </div>
+
+        <div class="section-title">公司底价表与业务信息 (供优先参考)</div>
+        <div class="input-group">
+            <textarea id="price-list">经营地区：Johor Bahru (新山 / Masai / Pasir Gudang / Austin / Skudai)
+货币单位：RM (马来西亚令吉)
+定价策略：优先参考下方内部固定价；若列表未包含的项目，全权按 Johor Bahru 当前市场主流合理行情（RM）估算开价。
+
+内部固定项目参考（可选填）：
+- 标准上门检查费 (Checking Fee)：RM 50 - RM 80 / 次
+- 普通人工服务费：按 JB 市场行情计算</textarea>
+        </div>
+        <button class="btn-save" onclick="saveSettings()">💾 保存设置与公司资料</button>
+    </div>
+
+    <div class="main-chat">
+        <div class="chat-header">
+            <div>
+                <strong>👔 Manager 指挥中心</strong>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">老板，直接告诉我客户需求，报价专员会按 JB（新山）市场行情为您拟定报价。</div>
+            </div>
+            <button onclick="clearChat()" style="background:transparent; border:1px solid var(--border-color); color:var(--text-muted); padding:6px 12px; border-radius:6px; cursor:pointer; font-size:0.8rem;">清空对话</button>
+        </div>
+
+        <div class="chat-messages" id="chat-box">
+            <div class="message msg-manager">老板好！我是您的 AI 办公室 Manager。
+报价专员已经接入 **Johor Bahru (JB) 市场行情标准**，您可以直接这样吩咐我：
+
+1. “给 **Permas Jaya 的陈先生** 开一份报价单：换 2 扇实木门加门锁安装，按 JB 市场行情开价，顺便让财政算下大概利润。”
+2. “给 **Mount Austin 某店铺** 报价：2 台 2.0HP 冷气安装加拉电（Wiring），开一个有竞争力的 JB 市场价。”
+3. “帮我看看如果按这个报价单成交，扣掉 JB 人工和材料成本，我们能赚多少？”
+
+请先在左侧填入 **API Key** 并点保存，随时开始！</div>
+        </div>
+
+        <div class="chat-input-area">
+            <input type="text" id="user-input" placeholder="输入指令给 Manager（例如：给 Bukit Indah 的李先生报价...）" onkeypress="if(event.key==='Enter') sendMessage()">
+            <button id="send-btn" onclick="sendMessage()">发送指令</button>
+        </div>
+    </div>
+    <script>
+        window.onload = () => {
+            if(localStorage.getItem('ai_office_url')) document.getElementById('api-url').value = localStorage.getItem('ai_office_url');
+            if(localStorage.getItem('ai_office_model')) document.getElementById('api-model').value = localStorage.getItem('ai_office_model');
+            if(localStorage.getItem('ai_office_key')) document.getElementById('api-key').value = localStorage.getItem('ai_office_key');
+            if(localStorage.getItem('ai_office_prices')) document.getElementById('price-list').value = localStorage.getItem('ai_office_prices');
+        };
+
+        function updateBaseUrl() {
+            const provider = document.getElementById('api-provider').value;
+            const urlInput = document.getElementById('api-url');
+            const modelInput = document.getElementById('api-model');
+            if (provider === 'https://deepseek.com') {
+                urlInput.value = 'https://deepseek.com';
+                modelInput.value = 'deepseek-chat';
+            } else if (provider === 'https://openai.com') {
+                urlInput.value = 'https://openai.com';
+                modelInput.value = 'gpt-4o-mini';
+            }
+        }
+
+        function saveSettings() {
+            localStorage.setItem('ai_office_url', document.getElementById('api-url').value.trim());
+            localStorage.setItem('ai_office_model', document.getElementById('api-model').value.trim());
+            localStorage.setItem('ai_office_key', document.getElementById('api-key').value.trim());
+            localStorage.setItem('ai_office_prices', document.getElementById('price-list').value);
+            alert('✅ 设置与公司资料已安全保存在本地浏览器中！');
+        }
+
+        function setAgentStatus(agent, isWorking, text) {
+            const card = document.getElementById(`card-${agent}`);
+            const badge = document.getElementById(`status-${agent}`);
+            if (isWorking) {
+                card.classList.add('working');
+                badge.innerText = text || '工作中...';
+            } else {
+                card.classList.remove('working');
+                badge.innerText = text || '待命中';
+            }
+        }
+
+        function appendMessage(htmlContent, className) {
+            const chatBox = document.getElementById('chat-box');
+            const div = document.createElement('div');
+            div.className = `message ${className}`;
+            div.innerHTML = htmlContent;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            return div;
+        }
+
+        function clearChat() {
+            document.getElementById('chat-box').innerHTML = '';
+        }
+
+        async function callLLM(systemPrompt, userPrompt, jsonMode = false) {
+            let baseUrl = document.getElementById('api-url').value.trim();
+            if (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
+            const url = baseUrl + '/chat/completions';
+            const model = document.getElementById('api-model').value.trim();
+            const apiKey = document.getElementById('api-key').value.trim();
+
+            if (!apiKey) throw new Error('请先在左侧输入您的 API Key！');
+
+            const body = {
+                model: model,
+                messages: [
+                    { role: 'system', content: systemPrompt },
+                    { role: 'user', content: userPrompt }
+                ],
+                temperature: 0.3
+            };
+            if (jsonMode) body.response_format = { type: 'json_object' };
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${apiKey}`
+                },
+                body: JSON.stringify(body)
+            });
+
+            if (!response.ok) {
+                const err = await response.text();
+                throw new Error(`API 请求失败 (${response.status}): ${err}`);
+            }
+
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+        async function sendMessage() {
+            const inputEl = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            const userText = inputEl.value.trim();
+            if (!userText) return;
+
+            const priceList = document.getElementById('price-list').value;
+            inputEl.value = '';
+            sendBtn.disabled = true;
+
+            appendMessage(userText, 'msg-boss');
+
+            try {
+                setAgentStatus('manager', true, '分析指令中...');
+                const routerSystemPrompt = `你是马来西亚新山（Johor Bahru / JB）一家公司的办公室 Manager。老板刚刚发来一条指令。
+你需要判断这件事需要指派给哪位下属处理。下属只有两位：
+1. finance（财政）：负责算账、估算 JB 本地材料与人工成本、计算毛利润率、财务风险提示。
+2. quotation（报价专员）：熟悉马来西亚新山（JB）市场行情，负责给客户开具正式商业报价单（Quotation，单位 RM）。
+
+请严格输出 JSON 格式，包含以下字段：
+{
+  "need_finance": true或false,
+  "finance_task": "给财政的具体任务指令（包含项目、数量、地区或预算要求），不需要则留空",
+  "need_quotation": true或false,
+  "quotation_task": "给报价专员的具体任务指令（包含客户名、地点、项目、数量、档次要求等），不需要则留空",
+  "direct_reply": "如果只是日常打招呼或闲聊，不需要找财政和报价，直接在这里回复老板；否则留空"
+}`;
+
+                const planRaw = await callLLM(routerSystemPrompt, userText, true);
+                const plan = JSON.parse(planRaw);
+
+                if (!plan.need_finance && !plan.need_quotation) {
+                    setAgentStatus('manager', false);
+                    appendMessage(plan.direct_reply || '收到，老板！请问需要安排报价专员按 JB 行情报价，还是让财政核算账目？', 'msg-manager');
+                    sendBtn.disabled = false;
+                    return;
+                }
+
+                let financeResult = '';
+                let quotationHtml = '';
+                let quotationRawText = '';
+
+                if (plan.need_quotation) {
+                    appendMessage(`📋 Manager 已指派【📄 报价专员】按 JB 市场行情拟定报价：${plan.quotation_task}`, 'msg-log');
+                    setAgentStatus('quotation', true, '评估 JB 行情中...');
+                    const quotationPrompt = `你是驻扎在马来西亚新山（Johor Bahru / JB）的资深商业报价专员，非常熟悉 JB 各地（如 Masai, Pasir Gudang, Permas Jaya, Mount Austin, Skudai, Bukit Indah, Senai 等）的零售、工程、装修、维修及人工市场行情。
+
+【公司内部参考资料】：
+${priceList}
+
+你的任务要求：
+1. 优先查看【公司内部参考资料】里是否有明确定价；如果资料里没有写价格，或者老板要求按市场行情开价，你必须结合当前 **Johor Bahru (JB) 真实市场合理行情（单位：RM）** 为每个项目制定有竞争力且合理的单价（考虑材料费、JB 本地师傅人工费、运输距离）。
+2. 输出一份专业、正式的商业报价单 HTML 代码片段。
+3. 只输出纯 HTML 代码，不要包含 markdown 代码块标记。
+4. 最外层必须用 <div class="quotation-box"> 包裹。
+5. 报价单内容需包含：
+   - 标题：QUOTATION / 商业报价单
+   - 报价单号（如 Q-2026XXXX）、日期（今天）、客户名称及地点
+   - 明细表格（序号、项目描述与规格、数量、单价 RM、小计 RM）
+   - 总计金额（Total Amount in RM）
+   - 备注条款（Terms & Conditions，例如：有效期 14 天、付款方式、按 JB 市场标准工艺施工等）
+   - 在报价单最下方（打印按钮上方）用一小段灰色小字写明【给内部参考的 JB 行情定价依据】，方便老板和财政审阅。
+6. 底部加上打印按钮：<button class="btn-print" onclick="window.print()">🖨️ 打印 / 另存为 PDF 报价单</button>`;
+
+                    const res = await callLLM(quotationPrompt, plan.quotation_task);
+                    quotationHtml = res.replace(/```html/g, '').replace(/```/g, '').trim();
+                    quotationRawText = quotationHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                    setAgentStatus('quotation', false, '已完成');
+                }
+
+                if (plan.need_finance) {
+                    appendMessage(`📋 Manager 已指派【💰 财政】核算成本与利润：${plan.finance_task}`, 'msg-log');
+                    setAgentStatus('finance', true, '核算 JB 成本利润中...');
+                    const financePrompt = `你是马来西亚新山（Johor Bahru / JB）公司的专业财政。请根据以下资料核算成本与利润。
+
+【公司内部参考资料】：
+${priceList}
+
+${quotationRawText ? `【报价专员刚刚拟定的报价单内容】：\n${quotationRawText}\n` : ''}
+
+要求：
+1. 结合 JB 本地市场当前的材料批发成本与技术工人日薪/外包人工成本（RM），估算本单的真实总成本。
+2. 清晰列出：预计总收入（RM）、预计材料与人工成本（RM）、预计毛利润（RM）、毛利率（%）。
+3. 给出简明务实的财务建议（例如定金比例建议，如收 50% Deposit 覆盖材料费等）。不要输出多余寒暄。`;
+
+                    financeResult = await callLLM(financePrompt, plan.finance_task);
+                    setAgentStatus('finance', false, '已完成');
+                }
+
+                setAgentStatus('manager', true, '汇总汇报中...');
+                const summaryPrompt = `你是 Manager，已经收到了下属的工作成果。请向老板做简短、干练的汇报总结。
+老板原话：${userText}
+${quotationRawText ? `【报价专员已完成 JB 市场报价】：\n${quotationRawText}\n` : ''}
+${financeResult ? `【财政核算结果】：\n${financeResult}\n` : ''}
+
+要求：
+1. 用向老板汇报的口吻，简要说明报价专员按 JB 行情开出的总价（RM）与定价逻辑。
+2. 如果财政参与了核算，把财政算出的预计成本、纯利润和定金建议提炼出来告诉老板。
+3. 简明扼要、条理清晰，不要自己再重新写一遍报价单 HTML 表格（系统会自动把报价单卡片附在你的回复下方）。`;
+
+                const finalReport = await callLLM(summaryPrompt, '请向老板汇报');
+                setAgentStatus('manager', false);
+
+                let finalDisplay = finalReport;
+                if (quotationHtml) {
+                    finalDisplay += `<br>${quotationHtml}`;
+                }
+                appendMessage(finalDisplay, 'msg-manager');
+
+            } catch (error) {
+                setAgentStatus('manager', false);
+                setAgentStatus('finance', false);
+                setAgentStatus('quotation', false);
+                appendMessage(`❌ 发生错误：${error.message}`, 'msg-manager');
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
