@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>AI 虚拟办公室 - JB 市场智能报价版</title>
     <style>
         :root {
@@ -17,159 +17,187 @@
             --warning: #f59e0b;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background-color: var(--bg-dark); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+        body { background-color: var(--bg-dark); color: var(--text-main); display: flex; min-height: 100dvh; }
         
-        .sidebar { width: 340px; background-color: var(--panel-bg); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 20px; overflow-y: auto; }
-        .logo { font-size: 1.2rem; font-weight: bold; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; color: #60a5fa; }
+        .sidebar { width: 340px; background-color: var(--panel-bg); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 16px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.15rem; font-weight: bold; display: flex; align-items: center; gap: 8px; color: #60a5fa; }
+        .btn-toggle-settings { display: none; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; cursor: pointer; }
+        
+        .settings-drawer { display: flex; flex-direction: column; }
         .section-title { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; margin: 14px 0 8px; }
         
         .agent-card { background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; transition: all 0.3s; }
         .agent-card.working { border-color: var(--warning); box-shadow: 0 0 10px rgba(245, 158, 11, 0.2); }
-        .agent-header { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 0.9rem; }
+        .agent-header { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 0.88rem; }
         .status-badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; background: #334155; color: #cbd5e1; }
         .agent-card.working .status-badge { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
-        .agent-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+        .agent-desc { font-size: 0.76rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
 
         .input-group { margin-bottom: 10px; }
         .input-group label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
         .input-group input, .input-group select, .input-group textarea {
             width: 100%; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-main);
-            padding: 8px 10px; border-radius: 6px; font-size: 0.82rem; outline: none;
+            padding: 8px 10px; border-radius: 6px; font-size: 0.85rem; outline: none;
         }
-        .input-group textarea { height: 110px; resize: vertical; font-family: monospace; line-height: 1.4; }
-        .btn-save { width: 100%; background: var(--accent); color: white; border: none; padding: 9px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem; margin-top: 4px; }
-        .btn-save:hover { background: var(--accent-hover); }
+        .input-group textarea { height: 100px; resize: vertical; font-family: monospace; line-height: 1.4; }
+        .btn-save { width: 100%; background: var(--accent); color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.88rem; margin-top: 4px; }
 
-        .main-chat { flex: 1; display: flex; flex-direction: column; }
-        .chat-header { padding: 14px 24px; border-bottom: 1px solid var(--border-color); background: var(--panel-bg); display: flex; justify-content: space-between; align-items: center; }
-        .chat-messages { flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+        .main-chat { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .chat-header { padding: 12px 16px; border-bottom: 1px solid var(--border-color); background: var(--panel-bg); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+        .chat-messages { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px; padding-bottom: 85px; }
         
-        .message { max-width: 82%; padding: 14px 18px; border-radius: 12px; line-height: 1.6; font-size: 0.94rem; white-space: pre-wrap; }
+        .message { max-width: 94%; padding: 12px 15px; border-radius: 12px; line-height: 1.6; font-size: 0.94rem; white-space: pre-wrap; word-wrap: break-word; }
         .msg-boss { align-self: flex-end; background: var(--accent); color: white; border-bottom-right-radius: 2px; }
         .msg-manager { align-self: flex-start; background: var(--panel-bg); border: 1px solid var(--border-color); border-bottom-left-radius: 2px; }
-        .msg-log { align-self: center; background: rgba(51, 65, 85, 0.4); color: var(--text-muted); font-size: 0.78rem; padding: 5px 14px; border-radius: 20px; border: 1px dashed var(--border-color); }
+        .msg-log { align-self: center; background: rgba(51, 65, 85, 0.5); color: var(--text-muted); font-size: 0.78rem; padding: 6px 12px; border-radius: 14px; border: 1px dashed var(--border-color); max-width: 96%; }
 
-                .quotation-box { background: #ffffff; color: #0f172a; padding: 16px; border-radius: 8px; margin-top: 12px; font-family: Arial, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.3); width: 100%; max-width: 100%; overflow-x: auto; }
-        .quotation-box h2, .quotation-box h3 { color: #0f172a; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px; font-size: 1.05rem; }
-        .quotation-box table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.78rem; background: #ffffff; }
-        .quotation-box th, .quotation-box td { border: 1px solid #cbd5e1; padding: 6px; text-align: left; word-break: break-word; background: #ffffff; color: #0f172a; }
+        .quotation-box { background: #ffffff; color: #0f172a; padding: 14px; border-radius: 8px; margin-top: 10px; font-family: Arial, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.3); width: 100%; max-width: 100%; overflow-x: auto; }
+        .quotation-box h2, .quotation-box h3 { color: #0f172a; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 10px; font-size: 1.02rem; }
+        .quotation-box table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.76rem; background: #ffffff; }
+        .quotation-box th, .quotation-box td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: left; word-break: break-word; background: #ffffff; color: #0f172a; }
         .quotation-box th { background: #f1f5f9; font-weight: bold; }
-        .btn-print { background: #0f172a; color: white; border: none; padding: 7px 14px; border-radius: 4px; cursor: pointer; font-size: 0.82rem; margin-top: 10px; font-weight: bold; }
-        .btn-print:hover { background: #334155; }
+        .btn-print { background: #0f172a; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; margin-top: 10px; font-weight: bold; width: 100%; }
 
-        .chat-input-area { padding: 14px 24px; background: var(--panel-bg); border-top: 1px solid var(--border-color); display: flex; gap: 12px; }
-        .chat-input-area input { flex: 1; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-main); padding: 12px 16px; border-radius: 8px; font-size: 0.94rem; outline: none; }
-        .chat-input-area button { background: var(--success); color: white; border: none; padding: 0 24px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.94rem; }
+        .chat-input-area { position: fixed; bottom: 0; left: 340px; right: 0; padding: 10px 14px; background: var(--panel-bg); border-top: 1px solid var(--border-color); display: flex; gap: 8px; z-index: 20; }
+        .chat-input-area input { flex: 1; background: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-main); padding: 10px 14px; border-radius: 8px; font-size: 16px; outline: none; }
+        .chat-input-area button { background: var(--success); color: white; border: none; padding: 0 18px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.92rem; white-space: nowrap; }
         .chat-input-area button:disabled { opacity: 0.5; cursor: not-allowed; }
 
         @media (max-width: 768px) {
             body { flex-direction: column; }
-            .sidebar { width: 100%; height: 40vh; border-right: none; border-bottom: 1px solid var(--border-color); }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-color); padding: 12px 16px; }
+            .btn-toggle-settings { display: inline-block; }
+            .settings-drawer { display: none; margin-top: 12px; border-top: 1px solid var(--border-color); padding-top: 8px; }
+            .settings-drawer.open { display: flex; }
+            .chat-input-area { left: 0; }
         }
         @media print {
             body * { visibility: hidden; }
             .quotation-box, .quotation-box * { visibility: visible; }
             .quotation-box { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
-            .btn-print { display: none; }
+            .btn-print, .chat-input-area, .sidebar, .chat-header { display: none !important; }
         }
     </style>
 </head>
 <body>
 
     <div class="sidebar">
-        <div class="logo">🏢 AI 虚拟办公室 (JB 版)</div>
-        
-        <div class="section-title">在线团队成员</div>
-        <div class="agent-card" id="card-manager">
-            <div class="agent-header"><span>👔 Manager (大管家)</span><span class="status-badge" id="status-manager">待命中</span></div>
-            <div class="agent-desc">接收老板指令、自动分配任务给财政与报价员、汇总汇报。</div>
-        </div>
-        <div class="agent-card" id="card-finance">
-            <div class="agent-header"><span>💰 财政 (Finance)</span><span class="status-badge" id="status-finance">待命中</span></div>
-            <div class="agent-desc">核算成本、利润率、现金流及 JB 市场利润评估。</div>
-        </div>
-        <div class="agent-card" id="card-quotation">
-            <div class="agent-header"><span>📄 报价专员 (JB Market)</span><span class="status-badge" id="status-quotation">待命中</span></div>
-            <div class="agent-desc">结合<strong>新山 (Johor Bahru) 市场行情</strong>与内部价目表生成专业报价单。</div>
+        <div class="top-bar">
+            <div class="logo">🏢 AI 办公室 (JB 版)</div>
+            <button class="btn-toggle-settings" onclick="toggleSettings()">⚙️ 团队与设置</button>
         </div>
 
-        <div class="section-title">Groq API 设置 (仅保存在本地浏览器)</div>
-        <div class="input-group">
-            <label>模型名称 (Model)</label>
-            <select id="api-model">
-                <option value="openai/gpt-oss-120b">openai/gpt-oss-120b (默认推荐/最强推理)</option>
-                <option value="openai/gpt-oss-20b">openai/gpt-oss-20b (极速响应)</option>
-            </select>
-        </div>
-        <div class="input-group">
-            <label>Groq API Key (以 gsk_ 开头)</label>
-            <input type="password" id="api-key" placeholder="gsk_xxxxxxxxxxxxxxxxxxxx">
-        </div>
+        <div class="settings-drawer" id="settings-drawer">
+            <div class="section-title">在线团队成员</div>
+            <div class="agent-card" id="card-manager">
+                <div class="agent-header"><span>👔 Manager (大管家)</span><span class="status-badge" id="status-manager">待命中</span></div>
+                <div class="agent-desc">接收老板指令、自动分配任务给财政与报价员、汇总汇报。</div>
+            </div>
+            <div class="agent-card" id="card-finance">
+                <div class="agent-header"><span>💰 财政 (Finance)</span><span class="status-badge" id="status-finance">待命中</span></div>
+                <div class="agent-desc">核算成本、利润率、现金流及 JB 市场利润评估。</div>
+            </div>
+            <div class="agent-card" id="card-quotation">
+                <div class="agent-header"><span>📄 报价专员 (JB Market)</span><span class="status-badge" id="status-quotation">待命中</span></div>
+                <div class="agent-desc">结合<strong>新山 (Johor Bahru) 市场行情</strong>与内部价目表生成专业报价单。</div>
+            </div>
 
-        <div class="section-title">公司底价表与业务信息 (供优先参考)</div>
-        <div class="input-group">
-            <textarea id="price-list">经营地区：Johor Bahru (新山 / Masai / Pasir Gudang / Austin / Skudai)
+            <div class="section-title">Groq API 设置 (仅保存在本地浏览器)</div>
+            <div class="input-group">
+                <label>模型名称 (Model)</label>
+                <select id="api-model">
+                    <option value="openai/gpt-oss-120b">openai/gpt-oss-120b (默认推荐/最强推理)</option>
+                    <option value="openai/gpt-oss-20b">openai/gpt-oss-20b (极速响应)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Groq API Key (以 gsk_ 开头)</label>
+                <input type="password" id="api-key" placeholder="gsk_xxxxxxxxxxxxxxxxxxxx">
+            </div>
+
+            <div class="section-title">公司底价表与业务信息 (供优先参考)</div>
+            <div class="input-group">
+                <textarea id="price-list">经营地区：Johor Bahru (新山 / Masai / Pasir Gudang / Austin / Skudai)
 货币单位：RM (马来西亚令吉)
 定价策略：优先参考下方内部固定价；若列表未包含的项目，全权按 Johor Bahru 当前市场主流合理行情（RM）估算开价。
 
 内部固定项目参考（可选填）：
 - 标准上门检查费 (Checking Fee)：RM 50 - RM 80 / 次
 - 普通人工服务费：按 JB 市场行情计算</textarea>
+            </div>
+            <button class="btn-save" onclick="saveSettings()">💾 保存设置并收起</button>
         </div>
-        <button class="btn-save" onclick="saveSettings()">💾 保存设置与公司资料</button>
     </div>
 
     <div class="main-chat">
         <div class="chat-header">
             <div>
                 <strong>👔 Manager 指挥中心</strong>
-                <div style="font-size: 0.78rem; color: var(--text-muted);">老板，直接告诉我客户需求，报价专员会按 JB（新山）市场行情为您拟定报价。</div>
+                <div id="live-status" style="font-size: 0.76rem; color: var(--text-muted);">直接下达指令，报价专员按 JB 行情为您报价</div>
             </div>
-            <button onclick="clearChat()" style="background:transparent; border:1px solid var(--border-color); color:var(--text-muted); padding:6px 12px; border-radius:6px; cursor:pointer; font-size:0.8rem;">清空对话</button>
+            <button onclick="clearChat()" style="background:transparent; border:1px solid var(--border-color); color:var(--text-muted); padding:6px 10px; border-radius:6px; cursor:pointer; font-size:0.78rem;">清空对话</button>
         </div>
 
         <div class="chat-messages" id="chat-box">
             <div class="message msg-manager">老板好！我是您的 AI 办公室 Manager。
-报价专员已经熟悉 **Johor Bahru (JB) 市场行情标准**，您可以直接这样吩咐我：
+您可以直接这样吩咐我：
 
-1. “给 **Permas Jaya 的陈先生** 开一份报价单：换 2 扇实木门加门锁安装，按 JB 市场行情开价，顺便让财政算下大概利润。”
-2. “给 **Mount Austin 某店铺** 报价：2 台 2.0HP 冷气安装加拉电（Wiring），开一个有竞争力的 JB 市场价。”
-3. “帮我看看如果按这个报价单成交，扣掉 JB 人工和材料成本，我们能赚多少？”
+1. “**Austin 装 2 粒灯**，帮我开一份报价单，顺便让财政算下利润。”
+2. “给 **Permas Jaya 的陈先生** 报价：换 2 扇实木门加门锁安装，按 JB 市场行情开价。”
+3. “算一下这单我们能赚多少？”
 
-请确认设置栏已填入 **gsk_ 开头 API Key** 并点保存，随时开始！</div>
+*(注：如需修改 API Key 或公司底价表，点击右上角 **⚙️ 团队与设置** 即可展开)*</div>
         </div>
 
         <div class="chat-input-area">
-            <input type="text" id="user-input" placeholder="输入指令给 Manager（例如：给 Bukit Indah 的李先生报价...）" onkeypress="if(event.key==='Enter') sendMessage()">
-            <button id="send-btn" onclick="sendMessage()">发送指令</button>
+            <input type="text" id="user-input" placeholder="输入指令给 Manager..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button id="send-btn" onclick="sendMessage()">发送</button>
         </div>
     </div>
     <script>
+        let chatHistory = [];
+
         window.onload = () => {
             const savedModel = localStorage.getItem('ai_office_groq_model');
             if(savedModel && (savedModel === 'openai/gpt-oss-120b' || savedModel === 'openai/gpt-oss-20b')) {
                 document.getElementById('api-model').value = savedModel;
             }
-            if(localStorage.getItem('ai_office_groq_key')) document.getElementById('api-key').value = localStorage.getItem('ai_office_groq_key');
+            const savedKey = localStorage.getItem('ai_office_groq_key');
+            if(savedKey) {
+                document.getElementById('api-key').value = savedKey;
+            } else {
+                document.getElementById('settings-drawer').classList.add('open');
+            }
             if(localStorage.getItem('ai_office_prices')) document.getElementById('price-list').value = localStorage.getItem('ai_office_prices');
         };
+
+        function toggleSettings() {
+            document.getElementById('settings-drawer').classList.toggle('open');
+        }
 
         function saveSettings() {
             localStorage.setItem('ai_office_groq_model', document.getElementById('api-model').value);
             localStorage.setItem('ai_office_groq_key', document.getElementById('api-key').value.replace(/\s+/g, ''));
             localStorage.setItem('ai_office_prices', document.getElementById('price-list').value);
+            document.getElementById('settings-drawer').classList.remove('open');
             alert('✅ 设置与公司资料已安全保存在本地浏览器中！');
         }
 
         function setAgentStatus(agent, isWorking, text) {
             const card = document.getElementById(`card-${agent}`);
             const badge = document.getElementById(`status-${agent}`);
+            const liveStatus = document.getElementById('live-status');
             if (isWorking) {
                 card.classList.add('working');
                 badge.innerText = text || '工作中...';
+                liveStatus.innerText = `⏳ ${agent === 'manager' ? 'Manager' : agent === 'finance' ? '财政' : '报价专员'}：${text || '工作中...'}`;
+                liveStatus.style.color = '#f59e0b';
             } else {
                 card.classList.remove('working');
                 badge.innerText = text || '待命中';
+                liveStatus.innerText = '直接下达指令，报价专员按 JB 行情为您报价';
+                liveStatus.style.color = '#94a3b8';
             }
         }
 
@@ -179,12 +207,15 @@
             div.className = `message ${className}`;
             div.innerHTML = htmlContent;
             chatBox.appendChild(div);
-            chatBox.scrollTop = chatBox.scrollHeight;
+            setTimeout(() => {
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }, 50);
             return div;
         }
 
         function clearChat() {
             document.getElementById('chat-box').innerHTML = '';
+            chatHistory = [];
         }
 
         async function callLLM(systemPrompt, userPrompt, jsonMode = false) {
@@ -193,7 +224,8 @@
             const apiKey = document.getElementById('api-key').value.replace(/\s+/g, '');
 
             if (!apiKey || !apiKey.startsWith('gsk_')) {
-                throw new Error('密钥格式不对，请确保填入以 gsk_ 开头的完整密钥并点击保存！');
+                document.getElementById('settings-drawer').classList.add('open');
+                throw new Error('请先在上方展开「⚙️ 团队与设置」，填入以 gsk_ 开头的 API Key 并点保存！');
             }
 
             const body = {
@@ -219,7 +251,7 @@
                     body: JSON.stringify(body)
                 });
             } catch (netErr) {
-                throw new Error('网络连接被浏览器拦截（' + netErr.message + '）。请检查是否开启了VPN/无痕模式，或刷新网页重试。');
+                throw new Error('网络连接被浏览器拦截（' + netErr.message + '）。请检查网络或刷新网页重试。');
             }
 
             if (!response.ok) {
@@ -238,32 +270,40 @@
 
             const priceList = document.getElementById('price-list').value;
             inputEl.value = '';
+            inputEl.blur();
             sendBtn.disabled = true;
 
             appendMessage(userText, 'msg-boss');
+            chatHistory.push(`老板：${userText}`);
+            if (chatHistory.length > 8) chatHistory.shift();
+            const recentContext = chatHistory.join('\n');
 
             try {
                 setAgentStatus('manager', true, '分析指令中...');
-                const routerSystemPrompt = `你是马来西亚新山（Johor Bahru / JB）一家公司的办公室 Manager。老板刚刚发来一条指令。
-你需要判断这件事需要指派给哪位下属处理。下属只有两位：
+                const routerSystemPrompt = `你是马来西亚新山（Johor Bahru / JB）一家公司的办公室 Manager。请结合【最近对话记录】理解老板的当前指令。
+下属只有两位：
 1. finance（财政）：负责算账、估算 JB 本地材料与人工成本、计算毛利润率、财务风险提示。
 2. quotation（报价专员）：熟悉马来西亚新山（JB）市场行情，负责给客户开具正式商业报价单（Quotation，单位 RM）。
 
-请严格输出 JSON 格式，包含以下字段：
+注意：如果老板上一句刚提过项目（例如“我在austin要装2粒灯”），这一句只说“报价”或“算利润”，必须把上一句的项目和地点合并进任务指令里！如果客户没留名字，默认写“尊敬的客户 / Valued Customer”即可，不要反问客户名字。
+
+请严格输出 JSON 格式：
 {
   "need_finance": true或false,
-  "finance_task": "给财政的具体任务指令（包含项目、数量、地区或预算要求），不需要则留空",
+  "finance_task": "给财政的完整任务指令（包含项目、数量、地区），不需要则留空",
   "need_quotation": true或false,
-  "quotation_task": "给报价专员的具体任务指令（包含客户名、地点、项目、数量、档次要求等），不需要则留空",
-  "direct_reply": "如果只是日常打招呼或闲聊，不需要找财政和报价，直接在这里回复老板；否则留空"
+  "quotation_task": "给报价专员的完整任务指令（包含客户称呼、地点、项目、数量），不需要则留空",
+  "direct_reply": "如果只是日常打招呼，不需要找财政和报价，直接在这里回复老板；否则留空"
 }`;
 
-                const planRaw = await callLLM(routerSystemPrompt, userText, true);
+                const planRaw = await callLLM(routerSystemPrompt, `【最近对话记录】：\n${recentContext}\n\n【老板最新指令】：${userText}`, true);
                 const plan = JSON.parse(planRaw);
 
                 if (!plan.need_finance && !plan.need_quotation) {
                     setAgentStatus('manager', false);
-                    appendMessage(plan.direct_reply || '收到，老板！请问需要安排报价专员按 JB 行情报价，还是让财政核算账目？', 'msg-manager');
+                    const reply = plan.direct_reply || '收到，老板！请问需要安排报价专员按 JB 行情报价，还是让财政核算账目？';
+                    chatHistory.push(`Manager：${reply}`);
+                    appendMessage(reply, 'msg-manager');
                     sendBtn.disabled = false;
                     return;
                 }
@@ -281,14 +321,14 @@
 ${priceList}
 
 你的任务要求：
-1. 优先查看【公司内部参考资料】里是否有明确定价；如果资料里没有写价格，或者老板要求按市场行情开价，你必须结合当前 **Johor Bahru (JB) 真实市场合理行情（单位：RM）** 为每个项目制定有竞争力且合理的单价（考虑材料费、JB 本地师傅人工费、运输距离）。
+1. 优先查看【公司内部参考资料】里是否有明确定价；如果资料里没有写价格，或者老板要求按市场行情开价，你必须结合当前 **Johor Bahru (JB) 真实市场合理行情（单位：RM）** 为每个项目制定有竞争力且合理的单价（考虑材料费、JB 本地师傅人工费、运输距离）。如果未提供客户名字，客户栏直接写 "Valued Customer"。
 2. 输出一份专业、正式的商业报价单 HTML 代码片段。
 3. 只输出纯 HTML 代码，不要包含 markdown 代码块标记。
 4. 最外层必须用 <div class="quotation-box"> 包裹。
 5. 报价单内容需包含：
    - 标题：QUOTATION / 商业报价单
    - 报价单号（如 Q-2026XXXX）、日期（今天）、客户名称及地点
-   - 明细表格（序号、项目描述与规格、数量、单价 RM、小计 RM）
+   - 明细表格（No.、项目描述、数量、单价 RM、小计 RM，列宽尽量精简适应手机竖屏）
    - 总计金额（Total Amount in RM）
    - 备注条款（Terms & Conditions，例如：有效期 14 天、付款方式、按 JB 市场标准工艺施工等）
    - 在报价单最下方（打印按钮上方）用一小段灰色小字写明【给内部参考的 JB 行情定价依据】，方便老板和财政审阅。
@@ -332,6 +372,7 @@ ${financeResult ? `【财政核算结果】：\n${financeResult}\n` : ''}
 
                 const finalReport = await callLLM(summaryPrompt, '请向老板汇报');
                 setAgentStatus('manager', false);
+                chatHistory.push(`Manager：${finalReport}`);
 
                 let finalDisplay = finalReport;
                 if (quotationHtml) {
